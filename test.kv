@@ -1,0 +1,232 @@
+#:import rgba kivy.utils.get_color_from_hex
+
+<ZoomableScrollView>:
+    do_scroll_x: True
+    do_scroll_y: True
+    bar_width: "8dp"
+    bar_color: rgba("#1976D2")
+    bar_inactive_color: rgba("#BBDEFB")
+
+<PDFPageImage>:
+    allow_stretch: True
+    keep_ratio: True
+
+<DrawerClickableItem@MDNavigationDrawerItem>
+    focus_color: "#e7e4c0"
+    text_color: "#4a4939"
+    icon_color: "#4a4939"
+    ripple_color: "#c5bdd2"
+    selected_color: "#0c6c4d"
+
+<DrawerLabelItem@MDNavigationDrawerItem>
+    text_color: "#4a4939"
+    icon_color: "#4a4939"
+    focus_behavior: False
+    selected_color: "#4a4939"
+    _no_ripple_effect: True
+
+MDScreen:
+    MDNavigationLayout:
+
+        MDScreenManager:
+            MDScreen:
+                MDBoxLayout:
+                    orientation: "vertical"
+                    spacing: "10dp"
+                    MDTopAppBar:
+                        title: "PDF Reader"
+                        elevation: 4
+                        pos_hint: {"top": 1}
+                        md_bg_color: "#e7e4c0"
+                        specific_text_color: "#4a4939"
+                        left_action_items: [["menu", lambda x: nav_drawer.set_state("open")]]
+
+                    MDBoxLayout:
+                        orientation: "horizontal"
+                        size_hint_y: None
+                        height: "20dp"
+                        padding: "10dp", 0
+                        spacing: "10dp"
+
+                        MDLabel:
+                            text: "File:"
+                            size_hint_x: None
+                            width: "40dp"
+                            bold: True
+
+                        MDLabel:
+                            text: app.current_file if app.current_file else "Chưa chọn file"
+                            halign: "left"
+                            text_color: rgba("#666666")
+                            size_hint_x: 0.4
+
+                        Widget:
+                            size_hint_x: None
+                            width: "20dp"
+
+                        MDLabel:
+                            text: "Zoom:"
+                            size_hint_x: None
+                            width: "50dp"
+                            bold: True
+
+                        MDLabel:
+                            id: zoom_label
+                            text: app.zoom_level
+                            size_hint_x: None
+                            width: "60dp"
+                            halign: "center"
+                            text_color: rgba("#1976D2")
+                            bold: True
+
+                    MDBoxLayout:
+                        orientation: "horizontal"
+                        size_hint_y: None
+                        height: "40dp"
+                        spacing: "10dp"
+                        padding: "5dp"
+
+                        MDFloatingActionButton:
+                            icon: "chevron-left"
+                            on_release: app.prev_page()
+                            size_hint_x: None
+                            width: "40dp"
+                            elevation: 2
+                            type: 'small'
+                            md_bg_color: rgba("#2196F3")
+
+                        MDSlider:
+                            id: page_slider
+                            min: 1
+                            max: app.total_pages if app.total_pages > 0 else 1
+                            value: app.current_page
+                            on_value: app.go_to_page(self, self.value)
+                            size_hint_x: 0.6
+
+                        MDLabel:
+                            id: page_info
+                            text: "Trang 0/0"
+                            size_hint_x: None
+                            width: "100dp"
+                            halign: "center"
+                            bold: True
+
+                        MDFloatingActionButton:
+                            icon: "chevron-right"
+                            on_release: app.next_page()
+                            size_hint_x: None
+                            width: "40dp"
+                            elevation: 2
+                            md_bg_color: rgba("#2196F3")
+                            type: 'small'
+
+                    ZoomableScrollView:
+                        id: scroll_view
+                        size_hint_y: 1
+                        bar_width: 10
+
+                        PDFPageImage:
+                            id: pdf_image
+                            size_hint: None, None
+                            allow_stretch: True
+
+                    MDBoxLayout:
+                        orientation: "horizontal"
+                        size_hint_y: None
+                        height: "40dp"
+                        spacing: "10dp"
+                        padding: "5dp"
+                        pos_hint: {"center_x": 0.5} 
+
+                        MDFloatingActionButton:
+                            icon: "folder-open"
+                            on_release: app.open_file_manager()
+                            elevation: 4
+                            md_bg_color: rgba("#2196F3")
+                            type: 'small'
+
+                        MDFloatingActionButton:
+                            icon: "plus"
+                            on_release: app.zoom_in()
+                            elevation: 4
+                            md_bg_color: rgba("#FF9800")
+                            type: 'small'
+
+                        MDFloatingActionButton:
+                            icon: "minus"
+                            on_release: app.zoom_out()
+                            elevation: 4
+                            md_bg_color: rgba("#FF9800")
+                            type: 'small'
+
+                        MDFloatingActionButton:
+                            icon: "autorenew"
+                            on_release: app.reset_zoom()
+                            elevation: 4
+                            md_bg_color: rgba("#4CAF50")
+                            type: 'small'
+
+                        MDFloatingActionButton:
+                            icon: "theme-light-dark"
+                            type: 'small'
+                            on_release: app.toggle_theme()
+                            elevation: 4
+                            md_bg_color: rgba("#9C27B0")
+
+        MDNavigationDrawer:
+            id: nav_drawer
+            radius: (0, 16, 16, 0)
+
+            MDNavigationDrawerMenu:
+
+                MDNavigationDrawerHeader:
+                    title: "PDF Reader"
+                    title_color: "#4a4939"
+                    source: "icon1.png"
+                    text: "Designed by Quế"
+                    spacing: "4dp"
+                    padding: "12dp", 0, 0, "56dp"
+
+                MDNavigationDrawerLabel:
+                    text: "Menu"
+
+                DrawerClickableItem:
+                    icon: "file-document"
+                    text: "Mở file PDF"
+                    on_release: 
+                        nav_drawer.set_state("close")
+                        app.open_file_manager()
+
+                DrawerClickableItem:
+                    icon: "theme-light-dark"
+                    text: "Đổi giao diện"
+                    on_release: 
+                        nav_drawer.set_state("close")
+                        app.toggle_theme()
+
+                DrawerClickableItem:
+                    icon: "magnify-plus"
+                    text: "Zoom In"
+                    on_release: 
+                        nav_drawer.set_state("close")
+                        app.zoom_in()
+
+                DrawerClickableItem:
+                    icon: "magnify-minus"
+                    text: "Zoom Out"
+                    on_release: 
+                        nav_drawer.set_state("close")
+                        app.zoom_out()
+
+                DrawerClickableItem:
+                    icon: "autorenew"
+                    text: "Reset Zoom"
+                    on_release: 
+                        nav_drawer.set_state("close")
+                        app.reset_zoom()
+
+                MDNavigationDrawerDivider:
+
+                MDNavigationDrawerLabel:
+                    text: "Lịch sử"
+
